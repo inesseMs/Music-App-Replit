@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyMusic</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #121216;
+  --sidebar: #0e0e12;
+  --card: #1a1a22;
+  --accent: #8b5cf6;
+  --text: #ffffff;
+  --text-muted: #b3b3b3;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background: var(--sidebar);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 30px;
+}
+
+.nav-item {
+  margin-bottom: 15px;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+
+.nav-item:hover {
+  color: var(--text);
+}
+
+/* Main */
+.main {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+h2 {
+  margin-bottom: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: var(--card);
+  padding: 15px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.card:hover {
+  background: #22222c;
+  transform: translateY(-4px);
+}
+
+.card img {
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Player */
+.player {
+  position: fixed;
+  bottom: 0;
+  left: 220px;
+  right: 0;
+  height: 80px;
+  background: #18181f;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  border-top: 1px solid #2a2a35;
+}
+
+.track-info {
+  display: flex;
+  align-items: center;
+}
+
+.track-info img {
+  width: 50px;
+  border-radius: 6px;
+  margin-right: 15px;
+}
+
+.controls button {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 20px;
+  margin: 0 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.controls button:hover {
+  color: var(--accent);
+}
+
+.progress {
+  width: 30%;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">MyMusic</div>
+  <div class="nav-item">Accueil</div>
+  <div class="nav-item">Explorer</div>
+  <div class="nav-item">Favoris</div>
+</div>
+
+<div class="main">
+  <h2>Playlists</h2>
+  <div class="grid" id="playlistGrid"></div>
+</div>
+
+<div class="player">
+  <div class="track-info">
+    <img id="trackImage" src="" alt="">
+    <div>
+      <div id="trackTitle">Aucun titre</div>
+      <div id="trackArtist" style="color:var(--text-muted); font-size:12px;"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="prevTrack()">⏮</button>
+    <button onclick="togglePlay()">▶</button>
+    <button onclick="nextTrack()">⏭</button>
+  </div>
+
+  <div class="progress">
+    <input type="range" id="progressBar" value="0">
+  </div>
+</div>
+
+<script>
+const tracks = [
+  {
+    title: "Dreams",
+    artist: "Artist One",
+    image: "https://picsum.photos/300?1",
+    audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+  },
+  {
+    title: "Night Drive",
+    artist: "Artist Two",
+    image: "https://picsum.photos/300?2",
+    audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+  }
+];
+
+const audio = new Audio();
+let currentTrack = 0;
+let isPlaying = false;
+
+const grid = document.getElementById("playlistGrid");
+const trackTitle = document.getElementById("trackTitle");
+const trackArtist = document.getElementById("trackArtist");
+const trackImage = document.getElementById("trackImage");
+const progressBar = document.getElementById("progressBar");
+
+function loadTrack(index) {
+  const track = tracks[index];
+  audio.src = track.audio;
+  trackTitle.textContent = track.title;
+  trackArtist.textContent = track.artist;
+  trackImage.src = track.image;
+}
+
+function togglePlay() {
+  if (isPlaying) {
+    audio.pause();
+  } else {
+    audio.play();
+  }
+  isPlaying = !isPlaying;
+}
+
+function nextTrack() {
+  currentTrack = (currentTrack + 1) % tracks.length;
+  loadTrack(currentTrack);
+  audio.play();
+}
+
+function prevTrack() {
+  currentTrack = (currentTrack - 1 + tracks.length) % tracks.length;
+  loadTrack(currentTrack);
+  audio.play();
+}
+
+audio.addEventListener("timeupdate", () => {
+  progressBar.value = (audio.currentTime / audio.duration) * 100;
+});
+
+progressBar.addEventListener("input", () => {
+  audio.currentTime = (progressBar.value / 100) * audio.duration;
+});
+
+tracks.forEach((track, index) => {
+  const card = document.createElement("div");
+  card.classList.add("card");
+  card.innerHTML = `
+    <img src="${track.image}">
+    <div class="card-title">${track.title}</div>
+    <div class="card-subtitle">${track.artist}</div>
+  `;
+  card.onclick = () => {
+    currentTrack = index;
+    loadTrack(index);
+    audio.play();
+    isPlaying = true;
+  };
+  grid.appendChild(card);
+});
+
+loadTrack(currentTrack);
+</script>
+
+</body>
+</html>
